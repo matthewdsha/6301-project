@@ -239,7 +239,6 @@ Create a pull request to merge changes into `main`.
 
 Raw `.BIN` logs and virtual environments are excluded from the repository. Retain raw logs locally and commit extracted CSV data and relevant results.
 
-
 ## Experimental Workflow
 
 The simulator setup, normal-flight baseline, detector thresholds, reference trajectory, and reusable evaluation scripts have been completed.
@@ -269,3 +268,15 @@ The simulator setup, normal-flight baseline, detector thresholds, reference traj
 - Conduct all experiments within the software-only simulation environment.
 
 The existing analysis pipeline has been validated using three normal flights. Experimental validation remains outstanding.
+
+### Event Timing Evaluation
+
+Use `scripts/evaluate_detection.py` to calculate elapsed time between independently recorded events.
+
+```bash
+python scripts/evaluate_detection.py --input path/to/events.csv
+```
+
+The script generates `results/comparison/event_timing_summary.csv`. Events that do not occur within the observation window are recorded with an undefined elapsed time.
+
+The timing calculations have been validated using synthetic data. Experimental validation and event labeling are still required.
