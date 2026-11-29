@@ -1,0 +1,4 @@
+trial,condition,ekf_threshold,variance_errors,failsafe_events,failsafe_triggered,first_failsafe_mission_seconds,reached_rtl
+trial_01,normal,0.800000011920929,0,0,False,,True
+trial_02,normal,0.800000011920929,0,0,False,,True
+trial_03,normal,0.800000011920929,0,0,False,,True
