@@ -238,3 +238,34 @@ git push -u origin your-branch-name
 Create a pull request to merge changes into `main`.
 
 Raw `.BIN` logs and virtual environments are excluded from the repository. Retain raw logs locally and commit extracted CSV data and relevant results.
+
+
+## Experimental Workflow
+
+The simulator setup, normal-flight baseline, detector thresholds, reference trajectory, and reusable evaluation scripts have been completed.
+
+### Processing Experimental Data
+
+1. Store the recorded simulation logs in the corresponding condition folder under `data/experiments/`.
+2. Record trial information using `trial_metadata_template.csv`.
+3. Export the recorded logs using `scripts/export_logs.py`.
+4. Evaluate physical trajectory deviations using `scripts/evaluate_trajectory.py`.
+5. Evaluate built-in EKF warnings and failsafe events using `scripts/evaluate_failsafe.py`.
+6. Review the generated results in `results/comparison/`.
+
+### Remaining Research Tasks
+
+- Collect experimental flight data.
+- Evaluate detection delays using recorded disturbance timestamps.
+- Compare physical deviations against the normal reference trajectory.
+- Evaluate additional built-in EKF sensitivity settings.
+- Compare experimental results with the existing normal-flight false alarm results.
+
+### Experimental Considerations
+
+- Keep the existing baseline reference and calibrated thresholds unchanged.
+- Distinguish offline detector alarms from actual onboard failsafe activations.
+- Record unsuccessful flights and trials without detection.
+- Conduct all experiments within the software-only simulation environment.
+
+The existing analysis pipeline has been validated using three normal flights. Experimental validation remains outstanding.
