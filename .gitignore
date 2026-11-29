@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Raw simulation logs
+*.BIN
+*.bin
+*.tlog
+*.tlog.raw
+
+# IDE settings
+.vscode/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Environment variables
+.env
+
+# VS Code workspace
+*.code-workspace
+
+# Temporary testing files
+/test.csv
