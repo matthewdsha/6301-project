@@ -1,0 +1,6 @@
+trial,condition,event_type,start_time_us,event_time_us,observation_end_time_us
+trial_01,regression,lane_switch_1,57584457,87604111,102031671
+trial_01,regression,lane_switch_2,57584457,87804031,102031671
+trial_01,regression,lane_switch_3,57584457,97604276,102031671
+trial_01,regression,gps_warning,57584457,87639097,102031671
+trial_01,regression,gps_glitch_cleared,57584457,100239055,102031671

@@ -11,6 +11,13 @@ thresholds = pd.read_csv(
     ROOT / "data/defenses/thresholds.csv"
 )
 
+normalization = pd.read_csv(
+    ROOT / "data/defenses/normalization.csv"
+).iloc[0]
+
+position_scale = normalization["position_scale"]
+velocity_scale = normalization["velocity_scale"]
+
 results = []
 
 for file in sorted(NORMAL.glob("*_XKF3.csv")):
@@ -60,6 +67,11 @@ for file in sorted(NORMAL.glob("*_XKF3.csv")):
     # Horizontal position and velocity innovations
     df["position"] = np.hypot(df["IPN"], df["IPE"])
     df["velocity"] = np.hypot(df["IVN"], df["IVE"])
+    
+    df["combined"] = np.hypot(
+        df["position"] / position_scale,
+        df["velocity"] / velocity_scale
+    )
 
     for _, row in thresholds.iterrows():
         detector = row["detector"]

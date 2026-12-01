@@ -1,8 +1,8 @@
-
 from pathlib import Path
+
 import pandas as pd
-import matplotlib.pyplot as plt
 import numpy as np
+import matplotlib.pyplot as plt
 
 ROOT = Path(__file__).resolve().parent.parent
 OUTPUT = ROOT / "results/comparison"
@@ -10,47 +10,35 @@ OUTPUT = ROOT / "results/comparison"
 df = pd.read_csv(OUTPUT / "normal_summary.csv")
 
 levels = ["High", "Medium", "Low"]
-
-position = (
-    df[df["detector"] == "position"]
-    .set_index("sensitivity")
-    .loc[levels]
-)
-
-velocity = (
-    df[df["detector"] == "velocity"]
-    .set_index("sensitivity")
-    .loc[levels]
-)
+detectors = ["position", "velocity", "combined"]
 
 x = np.arange(len(levels))
-width = 0.35
+width = 0.25
 
-# False alarm percentage
-fig, ax = plt.subplots(figsize=(8, 5))
+# False alarm percentage comparison
+fig, ax = plt.subplots(figsize=(9, 5))
 
-ax.bar(
-    x - width / 2,
-    position["avg_false_alarm_pct"],
-    width,
-    label="Position",
-    yerr=position["std_false_alarm_pct"],
-    capsize=4
-)
+for i, detector in enumerate(detectors):
+    data = (
+        df[df["detector"] == detector]
+        .set_index("sensitivity")
+        .reindex(levels)
+    )
 
-ax.bar(
-    x + width / 2,
-    velocity["avg_false_alarm_pct"],
-    width,
-    label="Velocity",
-    yerr=velocity["std_false_alarm_pct"],
-    capsize=4
-)
+    ax.bar(
+        x + (i - 1) * width,
+        data["avg_false_alarm_pct"],
+        width,
+        yerr=data["std_false_alarm_pct"],
+        capsize=4,
+        label=detector.capitalize()
+    )
 
-ax.set_xticks(x, levels)
+ax.set_xticks(x)
+ax.set_xticklabels(levels)
 ax.set_xlabel("Detector Sensitivity")
-ax.set_ylabel("False Alarm Percentage (%)")
-ax.set_title("False Alarms During Normal Flight")
+ax.set_ylabel("False Alarm Samples (%)")
+ax.set_title("Normal Flight False Alarm Comparison")
 ax.legend()
 ax.grid(axis="y", alpha=0.3)
 
@@ -61,27 +49,28 @@ fig.savefig(
 )
 plt.close(fig)
 
-# Average false alarm events
-fig, ax = plt.subplots(figsize=(8, 5))
+# False alarm event comparison
+fig, ax = plt.subplots(figsize=(9, 5))
 
-ax.bar(
-    x - width / 2,
-    position["avg_false_alarm_events"],
-    width,
-    label="Position"
-)
+for i, detector in enumerate(detectors):
+    data = (
+        df[df["detector"] == detector]
+        .set_index("sensitivity")
+        .reindex(levels)
+    )
 
-ax.bar(
-    x + width / 2,
-    velocity["avg_false_alarm_events"],
-    width,
-    label="Velocity"
-)
+    ax.bar(
+        x + (i - 1) * width,
+        data["avg_false_alarm_events"],
+        width,
+        label=detector.capitalize()
+    )
 
-ax.set_xticks(x, levels)
+ax.set_xticks(x)
+ax.set_xticklabels(levels)
 ax.set_xlabel("Detector Sensitivity")
 ax.set_ylabel("Average False Alarm Events")
-ax.set_title("False Alarm Events During Normal Flight")
+ax.set_title("Normal Flight False Alarm Events")
 ax.legend()
 ax.grid(axis="y", alpha=0.3)
 
@@ -92,4 +81,4 @@ fig.savefig(
 )
 plt.close(fig)
 
-print("Baseline comparison graphs saved.")
+print("Normal flight comparison graphs saved.")

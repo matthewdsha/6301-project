@@ -1,12 +1,32 @@
 
 from pathlib import Path
+import argparse
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 
 ROOT = Path(__file__).resolve().parent.parent
-NORMAL = ROOT / "data/experiments/normal"
 OUTPUT = ROOT / "results/comparison"
+
+parser = argparse.ArgumentParser()
+parser.add_argument(
+    "--condition",
+    choices=["normal", "regression_normal"],
+    default="normal"
+)
+args = parser.parse_args()
+
+condition = args.condition
+NORMAL = ROOT / "data/experiments" / condition
+
+if condition == "normal":
+    filename = "reference_trajectory"
+    title = "Normal Flight Reference Trajectory"
+    rtl_message = "Mission: 6 RTL"
+else:
+    filename = "regression_reference_trajectory"
+    title = "Regression Normal Flight Reference Trajectory"
+    rtl_message = "Mission: 3 RTL"
 
 trajectories = []
 
@@ -17,16 +37,27 @@ for file in sorted(NORMAL.glob("*_SIM.csv")):
     modes = pd.read_csv(NORMAL / f"{trial}_MODE.csv")
     messages = pd.read_csv(NORMAL / f"{trial}_MSG.csv")
 
-    start = modes.loc[
-        modes["ModeNum"] == 3, "TimeUS"
-    ].min()
+    if condition == "normal":
+        start = modes.loc[
+            modes["ModeNum"] == 3, "TimeUS"
+        ].min()
+    else:
+        start = messages.loc[
+            messages["Message"].str.contains(
+                "Mission: 2 WP", regex=False, na=False
+            ),
+            "TimeUS"
+        ].min()
 
     end = messages.loc[
         messages["Message"].str.contains(
-            "Mission: 6 RTL", regex=False, na=False
+            rtl_message, regex=False, na=False
         ) & (messages["TimeUS"] > start),
         "TimeUS"
     ].min()
+
+    if pd.isna(start) or pd.isna(end):
+        raise ValueError(f"Missing navigation boundaries: {trial}")
 
     sim = sim[
         (sim["TimeUS"] >= start)
@@ -41,6 +72,11 @@ for file in sorted(NORMAL.glob("*_SIM.csv")):
     ) / 1e6
 
     trajectories.append(sim)
+
+    print(f"{trial}: {(end - start) / 1e6:.3f} seconds")
+
+if not trajectories:
+    raise ValueError(f"No trajectories found in {NORMAL}")
 
 # Use a common geographic origin
 lat0 = trajectories[0]["Lat"].iloc[0]
@@ -92,7 +128,7 @@ reference = pd.DataFrame({
 OUTPUT.mkdir(parents=True, exist_ok=True)
 
 reference.to_csv(
-    OUTPUT / "reference_trajectory.csv",
+    OUTPUT / f"{filename}.csv",
     index=False
 )
 
@@ -118,19 +154,20 @@ plt.plot(
 
 plt.xlabel("East (m)")
 plt.ylabel("North (m)")
-plt.title("Normal Flight Reference Trajectory")
+plt.title(title)
 plt.axis("equal")
 plt.grid(alpha=0.3)
 plt.legend()
 plt.tight_layout()
 
 plt.savefig(
-    OUTPUT / "reference_trajectory.png",
+    OUTPUT / f"{filename}.png",
     dpi=300
 )
 
 plt.close()
 
+print(f"Condition: {condition}")
 print(f"Normal trials used: {len(trajectories)}")
 print(f"Reference samples: {len(reference)}")
-print("Reference trajectory saved.")
+print(f"Reference saved: {filename}.csv")

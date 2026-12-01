@@ -1,0 +1,4 @@
+trial,lane_switches,gps_warning,gps_glitch_cleared,position_rejection_indicated,velocity_rejection_indicated,ekf_bad_variance_events,ekf_failsafe_events,reached_rtl,disarmed
+trial_01,3,True,True,True,False,0,0,True,True
+trial_02,3,True,True,True,False,0,0,True,True
+trial_03,3,True,True,True,False,0,0,True,True

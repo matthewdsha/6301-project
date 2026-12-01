@@ -1,0 +1,4 @@
+trial,condition,mean_path_deviation_m,max_path_deviation_m,mean_time_deviation_m,max_time_deviation_m,reached_rtl
+trial_01,regression,0.06906402319501656,0.3241399242042285,,,True
+trial_02,regression,0.0696904486224187,0.3097067554890271,,,True
+trial_03,regression,0.07011572488841447,0.35093380567801524,,,True

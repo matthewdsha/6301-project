@@ -1,0 +1,7 @@
+trial,condition,source,annotation_type,notes
+trial_01,regression,MSG,test_start,Test harness start annotation verified
+trial_01,regression,MSG,test_end,Test harness completion annotation verified
+trial_02,regression,MSG,test_start,Test harness start annotation verified
+trial_02,regression,MSG,test_end,Test harness completion annotation verified
+trial_03,regression,MSG,test_start,Test harness start annotation verified
+trial_03,regression,MSG,test_end,Test harness completion annotation verified

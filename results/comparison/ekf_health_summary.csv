@@ -1,0 +1,13 @@
+condition,trial,core,total_samples,position_ratio_above_one,velocity_ratio_above_one,position_ratio_above_one_pct,velocity_ratio_above_one_pct
+regression_normal,trial_01,0,276,0,0,0.0,0.0
+regression_normal,trial_01,1,276,0,0,0.0,0.0
+regression_normal,trial_02,0,276,0,0,0.0,0.0
+regression_normal,trial_02,1,276,0,0,0.0,0.0
+regression_normal,trial_03,0,276,0,0,0.0,0.0
+regression_normal,trial_03,1,276,0,0,0.0,0.0
+regression,trial_01,0,444,36,0,8.108108108108109,0.0
+regression,trial_01,1,444,36,0,8.108108108108109,0.0
+regression,trial_02,0,445,36,0,8.089887640449438,0.0
+regression,trial_02,1,445,36,0,8.089887640449438,0.0
+regression,trial_03,0,443,36,0,8.126410835214447,0.0
+regression,trial_03,1,443,36,0,8.126410835214447,0.0

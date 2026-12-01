@@ -1,0 +1,16 @@
+metric,status
+normal_false_alarm_percentage,Complete
+normal_false_alarm_events,Complete
+regression_alarm_activity,Complete
+cross_mission_threshold_comparison,Complete
+mean_physical_deviation,Complete
+maximum_physical_deviation,Complete
+physical_deviation_at_onboard_events,Trial 1 evaluated
+position_measurement_rejection_indicators,Complete
+ekf_lane_switching,Complete
+ekf_emergency_failsafe,Monitored but not activated
+return_to_launch,Complete
+spoofing_specific_detection_success,Not established
+verified_detection_delay,Not established
+physical_deviation_before_detection,Not established
+individual_defense_effectiveness,Not isolated
