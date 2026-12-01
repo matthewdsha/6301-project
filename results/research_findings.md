@@ -270,3 +270,70 @@ The experimental work is finalized within the narrowed scope. Remaining delivery
 ### Short project explanation
 
 We simulated autonomous UAV flights using ArduPilot SITL and evaluated three innovation-based GPS fault detectors at three sensitivity levels. We compared normal alarm behavior across two missions, examined existing onboard EKF protection responses during GPS regression tests, and measured physical deviation using simulator ground truth. Our results show that fixed detector thresholds do not always generalize across missions and that successful mission completion can coexist with increased physical deviation.
+
+## 9. Script reference — what our code does
+
+The scripts are located in `scripts/`. Your partner does not need to understand every line of code, but should understand the role of each script in the pipeline.
+
+| Script | Purpose and output |
+|---|---|
+| `export_logs.py` | Converts binary flight logs into CSV files organized by message type and experimental condition. |
+| `plot_baseline.py` | Visualizes the initial normal flight using GPS and simulator ground truth. |
+| `analyze_ekf_baseline.py` | Examines normal EKF position and velocity innovations to understand typical measurement discrepancies. |
+| `calibrate_thresholds.py` | Calculates the three sensitivity thresholds for each detector and the normalization scales for the combined detector. |
+| `evaluate_normal.py` | Applies the fixed thresholds to the three normal square flights and calculates false alarm percentages and episode counts. |
+| `create_reference.py` | Aligns and averages normal ground-truth trajectories to create the expected spatial path for each mission. |
+| `evaluate_trajectory.py` | Calculates horizontal distance from the reference path, produces trajectory plots and summarizes physical deviation. |
+| `evaluate_regression.py` | Applies the same offline detector configurations to the matching normal and GPS regression recordings and summarizes alarm activity. |
+| `evaluate_ekf_health.py` | Counts position and velocity innovation test ratio exceedances for each logged EKF core. |
+| `evaluate_failsafe.py` | Checks logged EKF variance and failsafe events; originally used for the normal square mission. Regression onboard observations were summarized separately. |
+| `evaluate_detection.py` | Measures elapsed time between supplied recorded events and interpolates physical deviation at those events. It does not independently determine fault onset or detector alarm crossings. |
+| `plot_normal_results.py` | Generates the normal-flight false alarm percentage and episode-count graphs. |
+| `plot_regression.py` | Visualizes EKF innovations and recorded lane-switch markers for the first regression trial. |
+| `plot_regression_comparison.py` | Generates the three detector comparison graphs and the cross-mission false alarm graph. |
+| `plot_physical_safety.py` | Generates aggregate and per-trial physical deviation graphs and the Trial 1 protection-event graph. |
+
+**How the pieces fit together:** Flight logs → exported CSVs → calibration and reference paths → detector and trajectory evaluation → onboard observations → summary tables and graphs. Calibration thresholds are kept fixed throughout evaluation. The saved CSVs allow the analysis to be repeated without collecting new flights.
+
+## 10. Graph interpretation guide
+
+All paths below are relative to the `results/` directory. Use the actual saved graphs in the slides, not illustrative substitutes.
+
+| Graph | How to read it | What to say |
+|---|---|---|
+| `comparison/reference_trajectory.png` | Horizontal north/east coordinates in meters; individual normal square paths and their average reference. | Repeated normal flights closely follow the expected square path. |
+| `comparison/regression_reference_trajectory.png` | Horizontal coordinates in meters; matching normal outbound paths and their average. | We created a separate reference because the regression mission differs from the square mission. |
+| `comparison/normal_false_alarm_pct.png` | Sensitivity groups on the horizontal axis, percentage of normal samples triggering alarms on the vertical axis; bars distinguish detectors. | Lower sensitivity reduces false alarm samples. |
+| `comparison/normal_false_alarm_events.png` | Sensitivity groups versus average number of separate alarm episodes per flight. | A sustained alarm counts as one episode even if many samples exceed the threshold. |
+| `comparison/cross_mission_false_alarms.png` | Detector and sensitivity configurations versus normal alarm sample percentages for the two missions. | The same thresholds produce different alarm activity across normal missions. |
+| `comparison/position_regression_comparison.png` | Sensitivity versus alarm sample percentage for matching normal and regression flights. | Position alarms do not consistently distinguish the two observation windows. |
+| `comparison/velocity_regression_comparison.png` | Same comparison for velocity innovations. | Velocity has the lowest normal alarm percentages among the three detectors at corresponding sensitivity levels. |
+| `comparison/combined_regression_comparison.png` | Same comparison for the normalized combined score. | Combined produces the greatest regression alarm activity, but more normal alarms than velocity. |
+| `comparison/regression_ekf_response.png` | Time relative to AUTO mode versus horizontal position and velocity innovation magnitudes; separate EKF core traces and lane-switch markers. | The first regression trial illustrates changes in measurement consistency and onboard EKF behavior. Innovation magnitude is not physical displacement. |
+| `comparison/physical_safety_comparison.png` | Mean and maximum horizontal path deviation in centimeters for normal and regression conditions. | Regression flights deviate more despite reaching RTL and disarming. |
+| `comparison/physical_safety_trials.png` | Trial number versus mean path deviation in centimeters for each condition. | The increased mean deviation is consistent across all three regression recordings. |
+| `comparison/physical_deviation_at_events.png` | Recorded protection events versus horizontal path deviation in Trial 1. | Software-level events can be associated with actual physical movement, without proving causation. |
+| `defenses/baseline_ekf.png` | Normal-flight innovation magnitudes over time. | Normal measurements are not perfectly consistent, motivating threshold calibration. |
+
+Where shown in the detector comparison plots, error bars represent standard deviation across three trials, not confidence intervals. Alarm percentages describe samples, not the probability of detecting a fault. The physical safety graphs describe horizontal navigation quality, not collision risk or a validated safety limit.
+
+## 11. Quick terminology reference
+
+| Term | Meaning |
+|---|---|
+| UAV | Unmanned aerial vehicle, such as a drone. |
+| GPS fault | Unreliable GPS measurements; this can arise from faults or interference and is not necessarily deliberate spoofing. |
+| GPS spoofing | Deliberately misleading a receiver about navigation information. |
+| SITL | Software-in-the-Loop: running flight software against a simulated vehicle and sensors. |
+| MAVProxy | Ground-control interface used to monitor and command the simulated vehicle. |
+| Waypoint | A predefined location the autonomous UAV is instructed to visit. |
+| EKF | Extended Kalman Filter: estimates vehicle state using predictions and sensor measurements. |
+| EKF core/lane | An estimator instance; lane switching selects a different instance when appropriate. |
+| Innovation | Difference between a measurement and its predicted value. |
+| Threshold | Score boundary above which an offline detector reports an alarm. |
+| Sensitivity | How readily a detector triggers; high sensitivity uses a lower threshold. |
+| Ground truth | The simulator's actual vehicle position, separate from reported GPS measurements. |
+| Regression test | An existing repeatable software test used to check behavior under specified conditions. |
+| RTL | Return-to-launch flight mode or mission command. Reaching RTL is not by itself proof of landing. |
+| Disarm | Motors are no longer armed; recorded separately from reaching RTL. |
+
