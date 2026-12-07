@@ -1,4 +1,14 @@
-# UAV GPS Spoofing Analysis
+# UAV GPS Fault Detection and Physical Safety Evaluation
+
+CS 6301 – Cyber Physical Systems  
+The University of Texas at Dallas  
+Matthew Du and Elsha Valluru
+
+## Project Resources
+
+- [Code repository](https://github.com/matthewdsha/6301-project)
+- [Demo environment (OneDrive)](https://cometmail-my.sharepoint.com/:f:/r/personal/mhd210005_utdallas_edu/_layouts/15/onedrive.aspx?id=%2Fpersonal%2Fmhd210005%5Futdallas%5Fedu%2FDocuments%2FCS%206301%20%2D%20Project&share=cgoJxGFKsGyMSrxPPJdUCYidEgUDC4Dmd2dKGjPvvHqPlpBOxA)
+- [Demonstration video](https://youtu.be/qZocRjBrF90)
 
 ## Overview
 
@@ -25,71 +35,104 @@ Evaluate how existing GPS fault detection and protection mechanisms balance dete
 
 ## Installation and Setup
 
-These instructions are intended for Windows users running Ubuntu through WSL2.
+These instructions are intended for Windows users running Ubuntu through WSL2. The preconfigured demo environment is recommended.
 
-### 1. Install WSL2
+### Option A: Preconfigured Demo Environment (Recommended)
 
-Run in Windows PowerShell as administrator:
+The archive contains Ubuntu 26.04 LTS, ArduPilot SITL, MAVProxy, the Python virtual environment, project source code, experimental data, and results. The compressed download is approximately 3.05 GiB; allow at least 20 GB of free disk space for extraction and import. Windows with WSL2 support is required; WSLg is needed for the graphical demonstration.
+
+#### 1. Install WSL2
+
+If WSL is not already installed, run in Windows PowerShell as administrator:
 
 ```powershell
-wsl --install -d Ubuntu-24.04
+wsl --install --no-distribution
 ```
 
-Install VS Code and the WSL extension. All remaining commands should be executed in Ubuntu.
+Restart Windows if required. WSLg is required for the graphical map and console.
 
-### 2. Install Dependencies
+#### 2. Download and Extract the Environment
+
+Download `UAV-Demo.tar.gz` from the OneDrive folder linked under Project Resources. Save it in `C:\UAV-Demo` (create the folder if needed).
+
+Run in Windows PowerShell:
+
+```powershell
+New-Item -ItemType Directory -Force C:\UAV-Demo | Out-Null
+cd C:\UAV-Demo
+tar -tzf UAV-Demo.tar.gz
+tar -xzf UAV-Demo.tar.gz
+```
+
+The archive listing should show `UAV-Demo.tar`. Extraction produces that file. Do not import the outer `.tar.gz` directly.
+
+#### 3. Import the Environment
+
+```powershell
+New-Item -ItemType Directory -Force C:\UAV-Demo\Environment | Out-Null
+wsl --import UAV-Demo C:\UAV-Demo\Environment C:\UAV-Demo\UAV-Demo.tar --version 2
+wsl --list --verbose
+```
+
+Use a different distribution name and installation directory if `UAV-Demo` already exists.
+
+#### 4. Launch the Environment
+
+```powershell
+wsl -d UAV-Demo -u matthewdu
+```
+
+The existing username is retained to preserve absolute paths in the installed environment. No personal password is required to launch it.
+
+Run the remaining Linux commands inside Ubuntu:
+
+```bash
+source ~/venv-ardupilot/bin/activate
+cd ~/uav-project
+python --version
+pip check
+```
+
+The project and dependencies are already installed; no cloning or rebuilding is required for the main demonstration. If a rebuild is needed, activate the virtual environment, run `cd ~/ardupilot`, `./waf configure --board sitl`, and `./waf copter`. These standalone rebuild commands were not separately tested during packaging. Continue to Running the Simulation for the live demo or Running the Analysis to reproduce the existing results.
+
+### Option B: Manual Installation (Alternative)
+
+The original environment uses Ubuntu 26.04 LTS and Python 3.14.4. The following manual setup is an alternative and has not been independently tested from a fresh installation. Use Option A for the verified environment.
+
+Install WSL2 and Ubuntu 26.04 LTS, then open Ubuntu. Install the basic dependencies:
 
 ```bash
 sudo apt update
-sudo apt install -y git python3-pip software-properties-common
-
-sudo add-apt-repository ppa:deadsnakes/ppa -y
-sudo apt update
-sudo apt install -y python3.14 python3.14-venv python3.14-dev
+sudo apt install -y git python3-pip python3-venv python3-dev
 ```
 
-### 3. Install ArduPilot SITL
+Install ArduPilot at the commit used in the experiments:
 
 ```bash
 cd ~
 git clone --recurse-submodules https://github.com/ArduPilot/ardupilot.git
 cd ~/ardupilot
-
 git checkout dc78bc54b855af03597d03e0a6c9ec13b05f41a2
 git submodule update --init --recursive
-
 Tools/environment_install/install-prereqs-ubuntu.sh -y
 . ~/.profile
 ```
 
-Official documentation:
+Official setup documentation: https://ardupilot.org/dev/docs/setting-up-sitl-on-linux.html
 
-https://ardupilot.org/dev/docs/setting-up-sitl-on-linux.html
-
-### 4. Clone the Project
+Clone the project and install its Python dependencies:
 
 ```bash
 cd ~
-git clone YOUR_REPOSITORY_URL uav-project
-cd ~/uav-project
-```
-
-Replace `YOUR_REPOSITORY_URL` with the project repository URL.
-
-### 5. Set Up the Python Environment
-
-The project was developed using Python 3.14.4.
-
-```bash
-python3.14 -m venv ~/venv-ardupilot
+git clone https://github.com/matthewdsha/6301-project.git uav-project
+python3 -m venv ~/venv-ardupilot
 source ~/venv-ardupilot/bin/activate
-
 cd ~/uav-project
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
-
-code .
 ```
+
+Install MAVProxy and its graphical dependencies using the official ArduPilot setup instructions if they are not already available. VS Code and its WSL extension are optional.
 
 ## Running the Simulation
 
@@ -102,7 +145,7 @@ cd ~/ardupilot/ArduCopter
 ../Tools/autotest/sim_vehicle.py -v ArduCopter --console --map
 ```
 
-Wait for the simulator, console, and map to load.
+Wait for the simulator, console, and map to load and for GPS and EKF initialization to complete before arming.
 
 ### 2. Load the Square Mission
 
@@ -112,7 +155,7 @@ Run inside MAVProxy:
 wp load /home/YOUR_USERNAME/uav-project/missions/baseline_square.waypoints
 ```
 
-Replace `YOUR_USERNAME` with your Ubuntu username.
+Replace `YOUR_USERNAME` with your Ubuntu username (`matthewdu` in the provided demo environment).
 
 ### 3. Start the Flight
 
@@ -133,9 +176,25 @@ mode auto
 
 Wait for the UAV to complete the mission, land, and disarm. Stop SITL using `Ctrl+C` after the flight.
 
+### 4. Run the Normal Regression Mission
+
+Start a separate SITL session and follow the same procedure using `regression_mission.waypoints` instead of `baseline_square.waypoints`. Use the regression mission altitude of 20 meters (`takeoff 20`). The regression mission procedure is based on the original experimental setup and was not separately retested in the exported archive.
+
+### 5. Run the GPS Fault Regression Test
+
+Stop any running SITL sessions before executing the automated test:
+
+```bash
+source ~/venv-ardupilot/bin/activate
+cd ~/ardupilot
+Tools/autotest/autotest.py build.Copter test.Copter.GPSGlitchAuto
+```
+
+The built-in ArduPilot test introduces GPS faults during simulated flight. Repeat three times if collecting a new experimental dataset, preserving each recording separately. New flights may produce slightly different results. The original results can be reproduced directly from the supplied CSV data without running new flights.
+
 ## Experimental Design
 
-The experimental dataset consists of nine independent flight recordings.
+The experimental dataset consists of nine evaluation flight recordings, in addition to the original calibration flight.
 
 | Condition | Trials | Purpose |
 |---|---:|---|
@@ -215,7 +274,7 @@ Raw BIN files are required when exporting new recordings. Existing extracted CSV
 
 ## Running the Analysis
 
-ArduPilot is not required to analyze the existing CSV data.
+ArduPilot is not required to analyze the existing CSV data. The main calibration, detector evaluation, reference trajectory, physical safety, EKF health, failsafe and comparison plotting commands were successfully run in the copied demo environment. The exported TAR was also imported separately and checked for calibration and graphical SITL startup. The additional baseline and event analysis commands below are retained from the original project instructions and were not separately retested during packaging.
 
 Activate the Python environment:
 
@@ -223,6 +282,29 @@ Activate the Python environment:
 source ~/venv-ardupilot/bin/activate
 cd ~/uav-project
 ```
+
+### Main Results Reproduction (Recommended)
+
+Run the following commands against the supplied CSV data. No new flights or raw log exports are required.
+
+```bash
+python scripts/calibrate_thresholds.py
+python scripts/evaluate_normal.py
+python scripts/evaluate_regression.py --condition regression_normal
+python scripts/evaluate_regression.py --condition regression
+python scripts/create_reference.py --condition normal
+python scripts/create_reference.py --condition regression_normal
+python scripts/evaluate_trajectory.py --condition normal
+python scripts/evaluate_trajectory.py --condition regression_normal
+python scripts/evaluate_trajectory.py --condition regression
+python scripts/evaluate_ekf_health.py
+python scripts/evaluate_failsafe.py
+python scripts/plot_normal_results.py
+python scripts/plot_regression_comparison.py
+python scripts/plot_physical_safety.py
+```
+
+Check `results/comparison/physical_safety_summary.csv` and the detector summary CSVs against the Experimental Results section below. The expected mean deviations are approximately 1.57 cm and 6.96 cm. The manually consolidated onboard summary is supplied separately. The following numbered sections explain the individual analysis stages and additional commands; they are not required after running the main sequence.
 
 ### 1. Baseline Visualization
 
@@ -287,7 +369,7 @@ The EKF health evaluation identifies logged position and velocity innovation tes
 
 These samples indicate measurement rejection conditions and should not be interpreted as counts of distinct rejected GPS measurements.
 
-The consolidated regression protection observations are stored in:
+The failsafe evaluation script evaluates the normal square flights. The consolidated regression protection observations were manually compiled from recorded logs and are not automatically regenerated by these scripts. They are stored in:
 
 ```text
 results/comparison/regression_onboard_summary.csv
@@ -333,7 +415,7 @@ Generated results are stored in `results/comparison/`.
 
 The following table compares the average percentage of samples triggering offline detector alarms.
 
-| Detector | Sensitivity | Normal | GPS Regression |
+| Detector | Sensitivity | Normal regression route | GPS Regression |
 |---|---|---:|---:|
 | Position | High | 35.99% | 38.43% |
 | Position | Medium | 32.61% | 31.68% |
@@ -353,7 +435,7 @@ These percentages represent alarm activity across the evaluated navigation inter
 
 ### Physical Safety
 
-| Metric | Normal | GPS Regression |
+| Metric | Normal regression route | GPS Regression |
 |---|---:|---:|
 | Mean path deviation | 1.57 cm | 6.96 cm |
 | Maximum observed deviation | 8.95 cm | 35.09 cm |
@@ -417,24 +499,40 @@ All files listed above are located in `results/comparison/`.
 
 All experiments were conducted in a software-only simulation environment.
 
-## GitHub Collaboration
+## External Tools and Dependencies
 
-Pull the latest changes before starting work:
+| Tool | Version or source | Purpose |
+|---|---|---|
+| Windows / WSL2 | Ubuntu 26.04 LTS | Simulation environment |
+| Python | 3.14.4 | Analysis scripts |
+| ArduPilot | `dc78bc54b855af03597d03e0a6c9ec13b05f41a2` | SITL, flight software, EKF protection, GPSGlitchAuto test |
+| MAVProxy | 1.8.75 | Ground control and mission execution |
+| pymavlink | 2.4.50 | Flight log processing |
+| NumPy | 2.5.4 | Numerical calculations |
+| pandas | 3.0.6 | Data processing |
+| matplotlib | 3.11.2 | Visualization |
 
-```bash
-git switch main
-git pull origin main
-git switch -c your-branch-name
-```
+External source code and documentation:
 
-Commit and push changes:
+- [ArduPilot](https://github.com/ArduPilot/ardupilot)
+- [ArduPilot SITL setup](https://ardupilot.org/dev/docs/setting-up-sitl-on-linux.html)
+- [MAVProxy](https://github.com/ArduPilot/MAVProxy)
+- [pymavlink](https://github.com/ArduPilot/pymavlink)
+- [WSL](https://learn.microsoft.com/en-us/windows/wsl/)
 
-```bash
-git add .
-git commit -m "Describe changes"
-git push -u origin your-branch-name
-```
+The project-developed code consists of the data processing, offline detector evaluation, trajectory analysis, and visualization scripts. The onboard EKF protections and GPSGlitchAuto regression test are existing ArduPilot components. All experimental data was generated using SITL; no external dataset or physical UAV hardware was required.
 
-Create a pull request to merge changes into `main`.
+Raw BIN logs and virtual environments are excluded from the GitHub repository. The extracted CSV data is included for reproducing the original results. Preserve the original data and results before processing new recordings.
 
-Raw BIN logs and virtual environments are excluded from the repository. Retain raw logs locally and commit extracted CSV data, analysis scripts, and relevant results.
+## Verification Scope
+
+The main analysis sequence was tested in the copied environment and reproduced the original results. A separate import of the exported uncompressed TAR was tested for calibration and graphical SITL startup. The complete download, compressed extraction, and import sequence was not independently verified during packaging. The manual installation alternative was not tested from a fresh OS.
+
+## Troubleshooting
+
+- **Slow initial startup:** ArduPilot may rebuild components before launching the simulator.
+- **Missing Python modules:** Activate `~/venv-ardupilot/bin/activate` using `source` and run `pip check`.
+- **Systemd user session warning:** A warning about the systemd user session appeared during the test import, but calibration and graphical SITL startup still worked. If startup fails, inspect `journalctl` and restart the distribution from PowerShell using `wsl --terminate UAV-Demo` followed by `wsl -d UAV-Demo`.
+- **Map or console unavailable:** Ensure WSLg is available, or omit `--console --map` for a terminal-only simulation.
+- **Administrator access:** If needed, launch the imported distribution from PowerShell using `wsl -d UAV-Demo -u root`. Run normal simulation and analysis commands as the non-root user.
+- **WSL command not found inside Ubuntu:** Run WSL management commands in Windows PowerShell, or use `wsl.exe` inside Ubuntu.
